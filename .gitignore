@@ -1,0 +1,34 @@
+# Local credentials and runtime data
+.env
+.env.*
+!.env.example
+*.env
+.flaskenv
+instance/
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# Local development
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.vscode/
+.idea/
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+
+# Private datasets and experiment output
+dataset/
+experiments/
+*.csv
+*.ipynb

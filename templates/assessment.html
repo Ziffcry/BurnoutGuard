@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self Assessment - Burnout Risk Prediction System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/assessment.css') }}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 4 8 2-4h5"/></svg><span>BurnoutGuard</span></a>
+        <div class="ms-auto">
+            <a href="/" class="home-link">Homepage</a>
+            <a href="/assessment" class="home-link" aria-current="page">Assessment</a>
+            <a href="/#how-it-works" class="home-link">How it works</a>
+            <a href="/login" class="btn btn-outline-light btn-sm">Counsellor Login</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<section class="page-header" aria-labelledby="assessmentTitle">
+    <div class="container assessment-intro">
+        <div>
+            <span class="intro-eyebrow">Student wellbeing</span>
+            <h1 id="assessmentTitle">Check in with yourself</h1>
+            <p>Reflect on your studies, daily habits and how you have been feeling. Answer honestly to help us understand your burnout risk.</p>
+        </div>
+        <span class="intro-duration"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5&ndash;10 minutes</span>
+    </div>
+</section>
+
+<!-- Form -->
+<div class="page-body">
+<div class="container mt-4">
+    <form method="POST" action="/assessment" id="assessmentForm" novalidate>
+
+        <div class="form-container">
+
+            <!-- Section Tabs -->
+            <div class="section-tabs">
+                <button type="button" class="tab-btn active" onclick="showSection(0)">
+                    <span class="tab-number">1</span> <span class="tab-label">Student Information</span>
+                </button>
+                <button type="button" class="tab-btn" onclick="showSection(1)">
+                    <span class="tab-number">2</span> <span class="tab-label">Study &amp; Lifestyle</span>
+                </button>
+                {% for part in range(3) %}
+                <button type="button" class="tab-btn" onclick="showSection({{ part + 2 }})">
+                    <span class="tab-number">{{ part + 3 }}</span> <span class="tab-label">Psychological Distress<small>Part {{ part + 1 }} of 3</small></span>
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-section">
+                <div class="progress-text" id="progressText">Section 1 of 5</div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+                </div>
+            </div>
+
+            <!-- ======================== -->
+            <!-- SECTION 1: Student Info -->
+            <!-- ======================== -->
+            <div class="section-content active" id="section-0">
+                <div class="section-header mb-3">
+                    <h5>Student Information</h5>
+                </div>
+                <p class="section-description">
+                    Please provide your personal information. This information will be used to
+                    identify your assessment record and will be kept confidential.
+                </p>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="info-field">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" name="student_name"
+                                   placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-field">
+                            <label>Student ID <span class="required">*</span></label>
+                            <input type="text" name="student_id"
+                                   placeholder="e.g. 2023123456" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================ -->
+            <!-- SECTION 2: Study & Lifestyle -->
+            <!-- ============================ -->
+            <div class="section-content" id="section-1">
+                <div class="section-header mb-3">
+                    <h5>Study &amp; Lifestyle</h5>
+                </div>
+                <p class="section-description">
+                    This section collects information about your daily academic workload,
+                    sleeping habits, and physical activity level.
+                </p>
+
+                <!-- Study Hours -->
+                <div class="question-block">
+                    <div class="question-copy">
+                        <span class="question-number">1</span>
+                        <span class="question-text">On average, how many hours do you spend studying or working on academic tasks per day?<span class="required">*</span></span>
+                        <div class="question-translation">
+                            Secara purata, berapa jam anda menghabiskan masa untuk belajar atau mengerjakan tugasan akademik setiap hari?
+                        </div>
+                    </div>
+                    <div class="answer-area">
+                        <div class="options-horizontal">
+                            <div class="option-item">
+                                <input type="radio" name="study_hours_per_day" id="study_short" value="Short" required>
+                                <label for="study_short">Short (0–3 hrs)</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="study_hours_per_day" id="study_normal" value="Normal">
+                                <label for="study_normal">Normal (4–7 hrs)</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="study_hours_per_day" id="study_long" value="Long">
+                                <label for="study_long">Long (8–12 hrs)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sleep Duration -->
+                <div class="question-block">
+                    <div class="question-copy">
+                        <span class="question-number">2</span>
+                        <span class="question-text">How would you rate your typical nightly sleep duration on an ordinary study day?<span class="required">*</span></span>
+                        <div class="question-translation">
+                            Bagaimana anda menilai tempoh tidur malam biasa anda pada hari belajar yang biasa?
+                        </div>
+                    </div>
+                    <div class="answer-area">
+                        <div class="options-horizontal">
+                            <div class="option-item">
+                                <input type="radio" name="sleep_hours" id="sleep_short" value="Short" required>
+                                <label for="sleep_short">Short (&lt;6 hrs)</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="sleep_hours" id="sleep_normal" value="Normal">
+                                <label for="sleep_normal">Normal (6–8 hrs)</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="sleep_hours" id="sleep_long" value="Long">
+                                <label for="sleep_long">Long (&gt;8 hrs)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Physical Activity -->
+                <div class="question-block">
+                    <div class="question-copy">
+                        <span class="question-number">3</span>
+                        <span class="question-text">How would you rate your overall level of physical activity during an ordinary week?<span class="required">*</span></span>
+                        <div class="question-translation">
+                            Bagaimana anda menilai tahap aktiviti fizikal keseluruhan anda dalam seminggu yang biasa?
+                        </div>
+                    </div>
+                    <div class="answer-area">
+                        <div class="options-horizontal">
+                            <div class="option-item">
+                                <input type="radio" name="physical_activity" id="pa_low" value="Low" required>
+                                <label for="pa_low">Low</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="physical_activity" id="pa_medium" value="Medium">
+                                <label for="pa_medium">Medium</label>
+                            </div>
+                            <div class="option-item">
+                                <input type="radio" name="physical_activity" id="pa_high" value="High">
+                                <label for="pa_high">High</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legend for physical activity levels -->
+                <div class="activity-guide-box mt-2">
+                    <div class="activity-guide-title">What each activity level means</div>
+                    <div class="activity-guide-items">
+                        <div class="activity-guide-item">
+                            <span class="activity-badge">L</span>
+                            <strong class="activity-label">Low</strong>
+                            <span class="activity-desc">Hardly any regular weekly exercise, or only low-intensity activity that does not cause sweating or shortness of breath</span>
+                        </div>
+                        <div class="activity-guide-item">
+                            <span class="activity-badge">M</span>
+                            <strong class="activity-label">Medium</strong>
+                            <span class="activity-desc">Moderate-intensity aerobic exercise causing light sweating, or muscle-strengthening exercises 1 to 2 days per week</span>
+                        </div>
+                        <div class="activity-guide-item">
+                            <span class="activity-badge">H</span>
+                            <strong class="activity-label">High</strong>
+                            <span class="activity-desc">High-intensity aerobic exercise causing heavy sweating and deep breathing, and/or muscle-strengthening exercises 3 or more days per week</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================= -->
+            <!-- SECTION 3: Psychological Distress -->
+            <!-- ================================== -->
+            {% set dass_questions = [
+                    (1, 's', 'I found it hard to wind down', 'Saya sukar untuk berehat dan tenang'),
+                    (2, 'a', 'I was aware of dryness of my mouth', 'Saya sedar mulut saya terasa kering'),
+                    (3, 'd', "I couldn't seem to experience any positive feeling at all", 'Saya tidak dapat merasakan sebarang perasaan positif langsung'),
+                    (4, 'a', 'I experienced breathing difficulty (e.g. excessively rapid breathing, breathlessness in the absence of physical exertion)', 'Saya mengalami kesukaran bernafas'),
+                    (5, 'd', 'I found it difficult to work up the initiative to do things', 'Saya sukar untuk bermotivasi melakukan sesuatu'),
+                    (6, 's', 'I tended to over-react to situations', 'Saya cenderung untuk bertindak balas secara berlebihan terhadap situasi'),
+                    (7, 'a', 'I experienced trembling (e.g. in the hands)', 'Saya mengalami gegaran (contoh: tangan)'),
+                    (8, 's', 'I felt that I was using a lot of nervous energy', 'Saya rasa saya menggunakan banyak tenaga saraf'),
+                    (9, 'a', 'I was worried about situations in which I might panic and make a fool of myself', 'Saya bimbang tentang situasi di mana saya mungkin panik'),
+                    (10, 'd', 'I felt that I had nothing to look forward to', 'Saya rasa tiada apa yang perlu ditunggu-tunggu'),
+                    (11, 's', 'I found myself getting agitated', 'Saya mendapati diri saya mudah marah'),
+                    (12, 's', 'I found it difficult to relax', 'Saya sukar untuk berehat'),
+                    (13, 'd', 'I felt down-hearted and blue', 'Saya rasa sedih dan murung'),
+                    (14, 's', 'I was intolerant of anything that kept me from getting on with what I was doing', 'Saya tidak sabar dengan apa sahaja yang menghalang saya'),
+                    (15, 'a', 'I felt I was close to panic', 'Saya rasa hampir panik'),
+                    (16, 'd', 'I was unable to become enthusiastic about anything', 'Saya tidak dapat berasa bersemangat tentang apa-apa'),
+                    (17, 'd', "I felt I wasn't worth much as a person", 'Saya rasa diri saya tidak bernilai'),
+                    (18, 's', 'I felt that I was rather touchy', 'Saya rasa diri saya agak sensitif'),
+                    (19, 'a', 'I was aware of the action of my heart in the absence of physical exertion (e.g. sense of heart rate increase, heart missing a beat)', 'Saya sedar denyutan jantung saya tanpa sebarang aktiviti fizikal'),
+                    (20, 'a', 'I felt scared without any good reason', 'Saya rasa takut tanpa sebab yang jelas'),
+                    (21, 'd', 'I felt that life was meaningless', 'Saya rasa hidup ini tidak bermakna')
+                ] %}
+{% for part in range(3) %}
+<div class="section-content" id="section-{{ part + 2 }}">
+                <div class="section-header mb-3">
+                    <h5>Psychological Distress</h5><span class="section-part">Part {{ part + 1 }} of 3</span>
+                </div>
+                <p class="section-description">
+                    Please read each statement and select the rating that indicates how much the statement
+                    applied to you over the past week. There are no right or wrong answers.
+                    <br><em>Sila baca setiap pernyataan dan pilih penilaian yang menunjukkan sejauh mana pernyataan itu berlaku kepada anda dalam seminggu yang lalu.</em>
+                </p>
+                <div class="scale-info-box">
+                    <div class="scale-legend-title">Response Scale / Skala Respon</div>
+                    <div class="scale-item">
+                        <span class="scale-badge">0</span>
+                        <span class="scale-copy"><strong>Did not apply to me at all</strong><em>Tidak berlaku langsung</em></span>
+                    </div>
+                    <div class="scale-item">
+                        <span class="scale-badge">1</span>
+                        <span class="scale-copy"><strong>Applied to some degree</strong><em>Berlaku sedikit</em></span>
+                    </div>
+                    <div class="scale-item">
+                        <span class="scale-badge">2</span>
+                        <span class="scale-copy"><strong>Applied a considerable degree</strong><em>Berlaku pada tahap sederhana</em></span>
+                    </div>
+                    <div class="scale-item">
+                        <span class="scale-badge">3</span>
+                        <span class="scale-copy"><strong>Applied very much or most of the time</strong><em>Berlaku sangat banyak atau sepanjang masa</em></span>
+                    </div>
+                </div>
+
+                
+
+                {% for num, subscale, question, translation in dass_questions[part * 7:(part + 1) * 7] %}
+                <div class="question-block">
+                    <div class="question-copy">
+                        <span class="question-number">{{ num }}</span>
+                        <span class="question-text">
+                            {{ question }}
+                            <span class="required">*</span>
+                        </span>
+                        <div class="question-translation">{{ translation }}</div>
+                    </div>
+                    <div class="answer-area">
+                        <div class="likert-options">
+                            {% for i in range(4) %}
+                            <div class="likert-item">
+                                <input type="radio" name="dass_{{ num }}"
+                                       id="dass_{{ num }}_{{ i }}" value="{{ i }}" required>
+                                <label for="dass_{{ num }}_{{ i }}">{{ i }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+{% endfor %}
+
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="nav-buttons form-container mt-0" style="border-radius: 0 0 12px 12px;">
+            <button type="button" class="btn-prev" id="prevBtn" onclick="changeSection(-1)" style="display:none;">
+                ← Previous
+            </button>
+            <div></div>
+            <button type="button" class="btn-next" id="nextBtn" onclick="changeSection(1)">
+                Next →
+            </button>
+            <button type="submit" class="btn-submit" id="submitBtn" style="display:none;">
+                Submit Assessment ✓
+            </button>
+        </div>
+
+    </form>
+</div>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+    © 2026 University Student Burnout Risk Prediction System
+</footer>
+
+<script src="{{ url_for('static', filename='js/assessment.js') }}"></script>
+
+
+</body>
+</html>

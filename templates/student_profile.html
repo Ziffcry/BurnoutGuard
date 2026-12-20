@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Profile — Burnout Risk Prediction System</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='css/student_profile.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs><symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 4 8 2-4h5"/></symbol><symbol id="icon-pie" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9Z"/><path d="M15 3.5V9h5.5A9 9 0 0 0 15 3.5Z"/></symbol><symbol id="icon-bars" viewBox="0 0 24 24"><path d="M4 20V12h3v8Zm7 0V7h3v13Zm7 0V3h3v17Z"/></symbol><symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3ZM16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></symbol><symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol><symbol id="icon-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/></symbol><symbol id="icon-pulse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h5l2-4 4 8 2-4h5"/></symbol><symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></symbol><symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol><symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 4H4v16h5m6-12 4 4-4 4m-7-4h11"/></symbol></defs></svg>
+<nav class="top-nav">
+    <a class="nav-brand" href="/"><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg><span>BurnoutGuard</span></a>
+    <div class="nav-right">
+            <a href="/" class="home-link">Homepage</a>
+            <a href="/dashboard" class="home-link">Dashboard</a>
+        <span class="nav-welcome">Welcome, Counsellor</span>
+        <a href="/logout" class="btn-logout"><svg class="ui-icon" aria-hidden="true"><use href="#icon-logout"></use></svg>Logout</a>
+    </div>
+</nav>
+<main><a class="back" href="/dashboard">&larr; Back to student monitoring</a>
+<header><p class="eyebrow">Student profile</p><h1>{{ student.student_name }}</h1><p>Student ID: <strong>{{ student.student_id }}</strong></p>
+<div class="summary"><span><b>{{ history|length }}</b> assessments completed</span><span>Latest assessment: <b>{{ student.date.strftime('%d %b %Y') }}</b></span><span>Current predicted risk: <b class="risk {{ student.risk_level|lower }}">{{ student.risk_level }}</b></span></div>
+{% if history|length > 1 %}
+<p class="risk-change"><strong>Risk change:</strong> {% if history[-2].risk_level == student.risk_level %}Unchanged since last assessment ({{ student.risk_level }}){% else %}{{ history[-2].risk_level }} &rarr; {{ student.risk_level }}{% endif %}<span>Compared with {{ history[-2].date.strftime('%d %b %Y') }}</span></p>
+{% else %}<p class="risk-change">First assessment — no previous risk level to compare.</p>{% endif %}
+</header>
+<section><h2>Assessment trends</h2><p class="muted">Each column is one assessment. Risk levels are shown as recorded at the time. Cell shading shows lower-to-higher recorded values within each feature.</p>
+{% if history|length == 1 %}<p class="notice">Only one assessment is available. Trends will become clearer after the student completes another assessment.</p>{% endif %}
+{% if ai_enabled %}<p id="aiTrendStatus" data-url="{{ url_for('student_trend_summary', assessment_id=student.id) }}" class="muted" role="status" hidden></p><div class="overall-summary"><strong id="overallSummaryLabel">AI-generated overview · Gemini</strong><p id="overallSummaryText">Generating overview…</p></div>{% endif %}
+<div class="heatmap-wrap"><table id="overallTrendChart" class="trend-heatmap" aria-label="Assessment feature heatmap"><thead></thead><tbody></tbody></table></div><div class="heatmap-legend"><span><i class="heat-level-0"></i>Lower recorded value</span><span><i class="heat-level-1"></i>Middle value</span><span><i class="heat-level-2"></i>Higher recorded value</span></div><p class="heatmap-note">Shading compares values within each feature; it does not indicate overall risk or wellbeing.</p><details class="feature-details"><summary>View feature-specific charts{% if ai_enabled %} and AI summaries{% endif %}</summary><div class="charts">{% for item in trend_data.series %}<article><h3>{{ item.label }}</h3><div class="chart" tabindex="0" role="region" aria-label="{{ item.label }} chart; scroll horizontally to view all assessments"><canvas id="trend-{{ loop.index0 }}" role="img" aria-label="{{ item.label }} assessment trend. Exact values are available in the history table below."></canvas></div>{% if ai_enabled %}<div class="trend-explanation"><h4 id="trend-label-{{ loop.index0 }}">AI summary</h4><p id="trend-summary-{{ loop.index0 }}">Loading explanation…</p><p class="trend-context" id="trend-context-{{ loop.index0 }}"></p></div>{% endif %}</article>{% endfor %}</div></details></section>
+<section><div class="section-heading"><h2>Student support plan</h2><span id="planSource" class="risk" hidden>Gemini-generated plan</span></div>
+<p class="muted">Based on the latest assessment from {{ student.date.strftime('%d %b %Y') }}. Review alongside the student's history.</p>
+{% if ai_enabled %}
+<p id="planStatus" data-url="{{ url_for('student_ai', assessment_id=student.id) }}" class="muted" role="status">Loading Gemini recommendations…</p>
+<div id="geminiPlan" hidden><p id="planSummary" class="notice"></p><ul id="planActions" class="plan"></ul><p class="muted">AI-generated guidance for counsellor review, not a diagnosis.</p></div>
+{% endif %}
+<div id="localPlan"{% if ai_enabled %} hidden{% endif %}>
+    <p class="notice">{{ advice.counsellor.followup }}</p>
+    {% if advice.counsellor.actions %}
+    <ul class="plan">
+        {% for item in advice.counsellor.actions %}
+        <li><strong>{{ item.factor }}</strong> &mdash; {{ item.text }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="muted">Built-in guidance for counsellor review.</p>
+</div>
+<button id="reviewButton" data-id="{{ student.id }}" data-reviewed="{{ 'true' if student.reviewed else 'false' }}">{{ 'Undo review' if student.reviewed else 'Mark latest assessment reviewed' }}</button><span id="reviewStatus" role="status">{{ 'Reviewed' if student.reviewed else 'Awaiting review' }}</span></section>
+<section id="private-notes"><h2>Private counsellor notes</h2><p class="muted">Visible only to your counsellor account. Notes are not sent to Gemini.</p>
+<form class="care-form" action="{{ url_for('save_student_care', assessment_id=student.id, kind='note') }}" method="post">
+<input type="hidden" name="csrf_token" value="{{ profile_csrf }}">
+<label for="noteBody">Observations and agreed next steps</label><textarea id="noteBody" name="body" rows="4" maxlength="10000" required placeholder="Add a note about your discussion with the student…"></textarea>
+<button type="submit">Save private note</button><p class="care-status muted" role="status"></p>
+</form>
+{% for note in notes %}<article class="saved-care"><p class="muted">{{ note.created_at.strftime('%d %b %Y %H:%M') }} UTC</p><p class="care-body">{{ note.body }}</p></article>{% else %}<p class="muted">No private notes yet.</p>{% endfor %}
+</section>
+<section><h2>Assessment history</h2><p class="muted">All submissions for this student, newest first.</p><div class="table-wrap"><table><thead><tr><th>Submitted</th>{% for key in attributes %}<th>{{ labels[key] }}</th>{% endfor %}</tr></thead><tbody>{% for record in history|reverse %}<tr><td>{{ record.date.strftime('%d %b %Y %H:%M') }}</td>{% for key in attributes %}<td>{{ record|attr(key) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+</main><footer>&copy; 2026 University Student Burnout Risk Prediction System</footer>
+<script id="profile-data" type="application/json">{{ trend_data|tojson }}</script><script src="{{ url_for('static',filename='js/student_profile.js') }}"></script></body></html>

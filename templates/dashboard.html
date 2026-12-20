@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counsellor Dashboard - Burnout Risk Prediction System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs><symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 4 8 2-4h5"/></symbol><symbol id="icon-pie" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9Z"/><path d="M15 3.5V9h5.5A9 9 0 0 0 15 3.5Z"/></symbol><symbol id="icon-bars" viewBox="0 0 24 24"><path d="M4 20V12h3v8Zm7 0V7h3v13Zm7 0V3h3v17Z"/></symbol><symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3ZM16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></symbol><symbol id="icon-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M9 11h6m-6 4h6"/></symbol><symbol id="icon-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2Z"/><path d="M12 9v5m0 3h.01"/></symbol><symbol id="icon-pulse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h5l2-4 4 8 2-4h5"/></symbol><symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-14 4h3m4 0h3"/></symbol><symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol><symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></symbol><symbol id="icon-logout" viewBox="0 0 24 24"><path d="M9 4H4v16h5m6-12 4 4-4 4m-7-4h11"/></symbol></defs></svg>
+
+<!-- Navbar -->
+<nav class="top-nav">
+    <a class="nav-brand" href="/"><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg><span>BurnoutGuard</span></a>
+    <div class="nav-right">
+            <a href="/" class="home-link">Homepage</a>
+            <a href="/dashboard" class="home-link" aria-current="page">Dashboard</a>
+        <span class="nav-welcome">Welcome, Counsellor</span>
+        <a href="/logout" class="btn-logout"><svg class="ui-icon" aria-hidden="true"><use href="#icon-logout"></use></svg>Logout</a>
+    </div>
+</nav>
+
+<!-- Sub-header -->
+<div class="sub-header">
+    <h1><svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg>Counsellor Dashboard</h1>
+    <p>Overview of student burnout risk assessments and analytics.</p>
+</div>
+
+<div class="page-body">
+
+    <!-- ===== LAYER 1: OVERVIEW ===== -->
+    <div class="layer1">
+
+        <!-- Left: Donut + legend -->
+        <div class="donut-card">
+            <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pie"></use></svg><span>Risk Level Distribution</span></h2>
+            <div class="card-sub">Distribution of assessed students by burnout risk category.</div>
+            <div class="donut-inner">
+                <div class="donut-canvas-wrap">
+                    <canvas id="donutChart" width="130" height="130"></canvas>
+                    <div class="donut-center">
+                        <div class="donut-center-val">{{ assessments|length }}</div>
+                        <div class="donut-center-lbl">Total<br>Assessments</div>
+                    </div>
+                </div>
+                <div class="donut-legend">
+                    <div class="dl-item">
+                        <div class="dl-dot" style="background:#dc2626;"></div>
+                        <span class="dl-name">High Risk</span>
+                        <span class="dl-val" id="leg-high">—</span>
+                    </div>
+                    <div class="dl-item">
+                        <div class="dl-dot" style="background:#d97706;"></div>
+                        <span class="dl-name">Medium Risk</span>
+                        <span class="dl-val" id="leg-medium">—</span>
+                    </div>
+                    <div class="dl-item">
+                        <div class="dl-dot" style="background:#16a34a;"></div>
+                        <span class="dl-name">Low Risk</span>
+                        <span class="dl-val" id="leg-low">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: 4 metric cards -->
+        <div class="metric-grid">
+            <div class="metric-card mc-total">
+                <div class="m-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg><span>Total Assessments</span></div>
+                <div class="m-value">{{ assessments|length }}</div>
+                <div class="m-sub">All time</div>
+            </div>
+            <div class="metric-card mc-high">
+                <div class="m-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-alert"></use></svg><span>High Risk</span></div>
+                <div class="m-value">{{ assessments|selectattr('risk_level','equalto','High')|list|length }}</div>
+                <div class="m-pct" id="highPct">—</div>
+                <div class="m-sub">Action required</div>
+            </div>
+            <div class="metric-card mc-medium">
+                <div class="m-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-pulse"></use></svg><span>Medium Risk</span></div>
+                <div class="m-value">{{ assessments|selectattr('risk_level','equalto','Medium')|list|length }}</div>
+                <div class="m-pct" id="medPct">—</div>
+                <div class="m-sub">Monitor</div>
+            </div>
+            <div class="metric-card mc-low">
+                <div class="m-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-shield"></use></svg><span>Low Risk</span></div>
+                <div class="m-value">{{ assessments|selectattr('risk_level','equalto','Low')|list|length }}</div>
+                <div class="m-pct" id="lowPct">—</div>
+                <div class="m-sub">Normal</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== LAYER 2: MODEL INSIGHTS ===== -->
+    <div class="layer2">
+
+        <!-- Left 60%: Feature Importance -->
+        <div class="dash-card">
+            <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-bars"></use></svg><span>Random Forest Feature Importance</span></h2>
+            <div class="card-sub">Six-feature CFS model. Bars show each factor’s share of the loss in test accuracy when its values are shuffled.</div>
+            <div id="featureBars"></div>
+        </div>
+
+        <!-- Right 40%: Stress / Anxiety / Depression levels -->
+        <div class="dash-card">
+            <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"></use></svg><span>Stress, Anxiety and Depression Levels</span></h2>
+            <div class="card-sub">Share of all students at each DASS-21 severity level.</div>
+            <div class="stress-chart-wrap">
+                <canvas id="stressBarChart"></canvas>
+            </div>
+            <div class="dass-note" id="dassNote"></div>
+        </div>
+    </div>
+
+    <!-- ===== LAYER 3: FACTORS TABLE ===== -->
+    <div class="dash-card">
+        <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Risk Level vs. Key Factors</span></h2>
+        <div class="card-sub">Summary of dominant factor patterns across each risk category.</div>
+        <div class="factor-table-wrap">
+            <table class="factor-table">
+                <thead>
+                    <tr>
+                        <th>Risk Level</th>
+                        <th>Stress</th>
+                        <th>Anxiety</th>
+                        <th>Depression</th>
+                        <th>Sleep</th>
+                        <th>Study Hrs</th>
+                        <th>Activity</th>
+                    </tr>
+                </thead>
+                <tbody id="factorBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== LAYER 3B: RECOMMENDED ACTIONS ===== -->
+    <div class="dash-card">
+        <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg><span>Recommended Actions for High-Risk Students</span></h2>
+        <div class="card-sub">{{ cohort.message }}</div>
+        {% if cohort.n_followup %}
+        <div class="rec-grid">
+            <div>
+                <div class="rec-h">Group actions <span class="rec-badge" id="groupBadge" hidden></span></div>
+                <div id="groupList" data-ai="{{ 1 if ai_enabled else 0 }}">
+                    {% for a in cohort.actions %}
+                    <div class="rec-item">
+                        <div class="rec-item-title">{{ a.title }}</div>
+                        <div class="rec-item-text">{{ a.text }}</div>
+                        <div class="rec-item-reach">{{ a.reach }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div id="followUp" data-total="{{ cohort.n_followup }}" data-checked="{{ cohort.n_checked }}" data-visible="5">
+                <div class="rec-h"><svg class="ui-icon" aria-hidden="true"><use href="#icon-users"></use></svg>Follow up first <span class="rec-src" id="fuCount"></span></div>
+                <div id="fuPending">
+                    {% for p in cohort.priority %}
+                    <div class="prio-row" data-id="{{ p.id }}" data-sev="{{ p.sev }}">
+                        <div>
+                            <b class="prio-name">{{ p.name }}</b> <span class="td-muted">{{ p.student_id }}</span>
+                            <div class="prio-reason when-pending">{{ p.reason }}</div>
+                            <div class="prio-checked-note when-done">Checked <span class="fu-date"></span></div>
+                        </div>
+                        <div class="prio-actions">
+                            <button class="btn-plan" data-id="{{ p.id }}">View plan</button>
+                            <button class="btn-done when-pending" data-id="{{ p.id }}" title="Mark this student as checked">&#10003; Done</button>
+                            <button class="btn-undo when-done" data-id="{{ p.id }}">Undo</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="fu-empty" id="fuEmpty" hidden>All high- and medium-risk students have been checked.</div>
+                <div id="fuCheckedWrap">
+                    <div class="rec-h fu-checked-head">Checked</div>
+                    <div id="fuChecked">
+                        {% for p in cohort.checked %}
+                        <div class="prio-row is-done" data-id="{{ p.id }}" data-sev="{{ p.sev }}">
+                            <div>
+                                <b class="prio-name">{{ p.name }}</b> <span class="td-muted">{{ p.student_id }}</span>
+                                <div class="prio-reason when-pending">{{ p.reason }}</div>
+                                <div class="prio-checked-note when-done">Checked <span class="fu-date">{{ p.checked_on }}</span></div>
+                            </div>
+                            <div class="prio-actions">
+                                <button class="btn-plan" data-id="{{ p.id }}">View plan</button>
+                                <button class="btn-done when-pending" data-id="{{ p.id }}" title="Mark this student as checked">&#10003; Done</button>
+                                <button class="btn-undo when-done" data-id="{{ p.id }}">Undo</button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="fu-error" id="fuError" hidden></div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ===== LAYER 4: STUDENT ASSESSMENT RECORDS ===== -->
+    <div class="dash-card">
+        <h2 class="card-title"><svg class="ui-icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg><span>Student Monitoring</span></h2>
+        <div class="card-sub">One row per student, based on their latest assessment.</div>
+        <div class="filter-bar">
+            <input type="text" id="searchInput" aria-label="Search by name or student ID" placeholder="Search by name or student ID...">
+            
+            
+            <button class="btn-rst" onclick="resetFilters()">Reset</button>
+        </div>
+        <div class="table-responsive">
+            <table class="data-table" id="assessmentTable">
+                <thead><tr><th>No.</th><th>Student Name</th><th>Student ID</th><th>Total Assessments</th><th>Latest Assessment</th><th>Profile</th></tr></thead>
+                <tbody id="tableBody">
+                    {% for a in assessments %}
+                    <tr class="assessment-row"
+                        data-risk="{{ a.risk_level }}"
+                        data-stress="{{ a.stress_level }}"
+                        data-anxiety="{{ a.anxiety_score }}"
+                        data-depression="{{ a.depression_score }}"
+                        data-sleep="{{ a.sleep_hours }}"
+                        data-activity="{{ a.physical_activity }}"
+                        data-study="{{ a.study_hours_per_day }}"
+                        data-date="{{ a.date.strftime('%Y-%m-%d') }}">
+                        <td class="td-muted">{{ loop.index }}</td>
+                        <td class="td-bold">{{ a.student_name }}</td>
+                        <td class="td-muted">{{ a.student_id }}</td>
+                        <td>{{ assessment_counts[a.student_id] }}</td>
+<td class="td-muted">{{ a.date.strftime('%d %b %Y') }}</td>
+<td><a class="btn-plan" href="{{ url_for('student_profile', assessment_id=a.id) }}">View profile</a></td>
+                    </tr>
+                    {% endfor %}
+                    <tr id="tableEmpty" hidden><td class="table-empty" colspan="6">No assessments match your filters.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <p class="table-summary" id="tableSummary" role="status" aria-live="polite"></p>
+            <nav class="table-pagination" id="tablePagination" aria-label="Assessment records pages"></nav>
+        </div>
+    </div>
+
+</div>
+
+<!-- Student plan modal -->
+<div class="modal fade" id="planModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="pm-name" id="planTitle">Student plan</h5>
+                    <p class="pm-sub" id="planSub"></p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="planBody"></div>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">© 2026 University Student Burnout Risk Prediction System</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script id="dashboard-data" type="application/json">
+{
+  "nHigh": {{ assessments|selectattr('risk_level','equalto','High')|list|length }},
+  "nMedium": {{ assessments|selectattr('risk_level','equalto','Medium')|list|length }},
+  "nLow": {{ assessments|selectattr('risk_level','equalto','Low')|list|length }},
+  "features": {{ feature_importance|tojson }}
+}
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

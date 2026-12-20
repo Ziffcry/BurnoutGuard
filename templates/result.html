@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Result - Burnout Risk Prediction System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/result.css') }}">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 4 8 2-4h5"/></svg><span>BurnoutGuard</span></a>
+        <div class="ms-auto">
+            <a href="/" class="home-link">Homepage</a>
+            <a href="/assessment" class="home-link">Assessment</a>
+            <a href="/#how-it-works" class="home-link">How it works</a>
+            <a href="/login" class="btn btn-outline-light btn-sm">Counsellor Login</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Page Header -->
+<div class="page-header">
+    <div class="container">
+        <span class="intro-eyebrow">Student wellbeing</span>
+        <h1>Your assessment results</h1>
+        <p>Explore your estimated burnout risk and review guidance based on your responses.</p>
+    </div>
+</div>
+
+<div class="page-body">
+    <div class="result-card">
+
+        <!-- ===== Hero: level + gauge ===== -->
+        {% set level = 'high' if risk == 'High' else 'medium' if risk == 'Medium' else 'low' %}
+        {% set angle = '60deg' if risk == 'High' else '0deg' if risk == 'Medium' else '-60deg' %}
+        <section class="hero risk-{{ level }}" aria-label="Predicted risk level">
+            <div>
+                <p class="hero-for">Assessment completed for</p>
+                <p class="hero-name">{{ name }}</p>
+
+                <p class="hero-kicker">Predicted burnout risk</p>
+                <h1 class="hero-level">{{ risk }} risk</h1>
+
+                {% if risk == 'High' %}
+                <span class="hero-pill">Support recommended</span>
+                <p class="hero-text">Your answers match patterns of <strong>high academic burnout risk</strong>. You may be carrying a lot of stress, emotional strain or study pressure right now. Please consider speaking to your university counsellor soon.</p>
+                {% elif risk == 'Medium' %}
+                <span class="hero-pill">Keep an eye on it</span>
+                <p class="hero-text">Your answers match patterns of <strong>moderate academic burnout risk</strong>. Some signs of stress, tiredness or pressure may be present. Small changes now can stop them from growing.</p>
+                {% else %}
+                <span class="hero-pill">No immediate action needed</span>
+                <p class="hero-text">Your answers match patterns of <strong>low academic burnout risk</strong>. You seem to be coping well with your studies and your well-being. Keep your healthy habits going.</p>
+                {% endif %}
+            </div>
+
+            <div class="gauge-wrap">
+                <svg class="gauge" viewBox="0 0 300 175" role="img" aria-label="Risk gauge: {{ risk }} risk">
+                    <path class="seg {{ 'on-low' if level == 'low' }}"    d="M 40.1 146.2 A 110 110 0 0 1 91.7 56.7"/>
+                    <path class="seg {{ 'on-medium' if level == 'medium' }}" d="M 98.4 52.9 A 110 110 0 0 1 201.6 52.9"/>
+                    <path class="seg {{ 'on-high' if level == 'high' }}"   d="M 208.3 56.7 A 110 110 0 0 1 259.9 146.2"/>
+                    <g class="needle-g" style="--angle: {{ angle }};">
+                        <line class="needle" x1="150" y1="150" x2="150" y2="62"/>
+                    </g>
+                    <circle class="hub" cx="150" cy="150" r="9"/>
+                </svg>
+                <div class="gauge-legend">
+                    <span class="{{ 'is-on' if level == 'low' }}">Low</span>
+                    <span class="{{ 'is-on' if level == 'medium' }}">Medium</span>
+                    <span class="{{ 'is-on' if level == 'high' }}">High</span>
+                </div>
+                <p class="gauge-caption">A screening result from a Random Forest model. It is not a diagnosis.</p>
+            </div>
+        </section>
+
+        <!-- ===== Next steps ===== -->
+        <section class="block" aria-label="Next steps">
+            <div class="block-title"><h3>Your next steps</h3></div>
+            <p class="block-sub">A simple order to follow. Start with the first step today.</p>
+            <ol class="steps">
+                {% if risk == 'High' %}
+                <li><span class="when">Today</span><span class="what">Read the advice below and pick one thing to start with. Tell someone you trust how you feel.</span></li>
+                <li><span class="when">This week</span><span class="what">Book a session with the university counselling centre.</span></li>
+                <li><span class="when">After that</span><span class="what">Retake this assessment to see if anything has changed.</span></li>
+                {% elif risk == 'Medium' %}
+                <li><span class="when">Today</span><span class="what">Choose one area from the list below that you can improve this week.</span></li>
+                <li><span class="when">This week</span><span class="what">If the pressure continues, talk to a friend, your academic advisor or the counselling centre.</span></li>
+                <li><span class="when">After that</span><span class="what">Retake this assessment during busy exam periods.</span></li>
+                {% else %}
+                <li><span class="when">Today</span><span class="what">Keep your sleep, activity and study routine as it is.</span></li>
+                <li><span class="when">This week</span><span class="what">Stay in touch with friends and family, and take regular breaks.</span></li>
+                <li><span class="when">After that</span><span class="what">Retake this assessment during exam periods or busy weeks.</span></li>
+                {% endif %}
+            </ol>
+        </section>
+
+        <!-- ===== Answers at a glance ===== -->
+        {% if overview %}
+        <section class="block" aria-label="Your answers">
+            <div class="block-title"><h3>Your answers at a glance</h3></div>
+            <p class="block-sub">Each bar shows where your answer sits on its scale.</p>
+
+            <div class="summary-line">
+                <span class="summary-count">
+                    {% if overview.n_attention == 0 %}All {{ overview.rows|length }} factors are in a healthy range
+                    {% else %}{{ overview.n_attention }} of {{ overview.rows|length }} factors need attention{% endif %}
+                </span>
+                {% if overview.attention %}
+                <span class="summary-tags">
+                    {% for r in overview.rows if r.status != 'ok' %}<span class="tag {{ r.status }}">{{ r.label }}</span>{% endfor %}
+                </span>
+                {% endif %}
+            </div>
+
+            <div>
+                {% for r in overview.rows %}
+                <div class="answer">
+                    <div>
+                        <p class="answer-name">{{ r.label }}</p>
+                        <p class="answer-why">{{ r.why }}</p>
+                    </div>
+                    <div class="scale-wrap">
+                        <div class="scale" aria-hidden="true">
+                            {% for lv in r.levels %}
+                            <span class="cell">
+                                <span class="bar {{ 'on ' ~ r.status if loop.index0 == r.index }}" style="display:block;"></span>
+                                <span class="lbl {{ 'on' if loop.index0 == r.index }}" style="display:block;">{{ lv }}</span>
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="chip">
+                        <span class="val">{{ r.display }}</span>
+                        <span class="st {{ r.status }}">{{ r.status_text }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- ===== AI-written advice (Gemini). Rule-based card below is the backup. ===== -->
+        {% if ai_enabled %}
+        <section class="block" id="aiCard" aria-label="Personalised advice">
+            <div class="block-title"><h3>Personalised advice</h3><span class="ai-badge">Written by AI</span></div>
+            <p class="block-sub">Based on your answers above.</p>
+            <div id="aiLoading"><div class="skeleton" style="width:90%"></div><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:80%"></div></div>
+            <p class="ai-lead" id="aiSummary"></p>
+            <ul class="rec-list" id="aiList"></ul>
+            <p class="fine">Written by an AI model (Gemini) from your answers. It is general guidance, not a diagnosis.</p>
+        </section>
+        {% endif %}
+
+        <!-- ===== Rule-based advice (shown when Gemini is off or fails) ===== -->
+        {% if advice %}
+        <section class="block" id="ruleCard"{% if ai_enabled %} style="display:none;"{% endif %}>
+            <div class="block-title"><h3>What you can do</h3></div>
+            <p class="block-sub">Practical steps for the areas that need attention.</p>
+            <ul class="rec-list">
+                {% for t in advice.tips %}
+                <li><span class="rec-dot"></span><div><strong>{{ t.factor }}:</strong> {{ t.text }}</div></li>
+                {% endfor %}
+                {% if advice.see_counsellor %}
+                <li><span class="rec-dot"></span><div><strong>Talk to someone:</strong> Please consider booking a session with your university counselling centre. Early support makes a difference.</div></li>
+                {% endif %}
+            </ul>
+        </section>
+
+        {% else %}
+
+        <!-- Fallback when the result page is opened without a session -->
+        <section class="block">
+            <div class="block-title"><h3>Recommendations</h3></div>
+            <p class="block-sub">General advice for your result.</p>
+            {% if risk == 'High' %}
+            <ul class="rec-list">
+                <li><span class="rec-dot"></span><div>Visit your university counselling centre as soon as possible to seek professional support.</div></li>
+                <li><span class="rec-dot"></span><div>Speak with your academic advisor about reducing or redistributing your current workload where possible.</div></li>
+                <li><span class="rec-dot"></span><div>Prioritise adequate sleep and keep a consistent rest schedule.</div></li>
+                <li><span class="rec-dot"></span><div>Reach out to trusted friends, family or peers. Social support plays an important role in managing burnout.</div></li>
+                <li><span class="rec-dot"></span><div>Add short breaks, light physical activity or mindfulness to your daily routine.</div></li>
+            </ul>
+            {% elif risk == 'Medium' %}
+            <ul class="rec-list">
+                <li><span class="rec-dot"></span><div>Consider a session with your university counsellor to talk about your academic pressure and stress.</div></li>
+                <li><span class="rec-dot"></span><div>Review your study schedule and decide which tasks can be prioritised, shared or postponed.</div></li>
+                <li><span class="rec-dot"></span><div>Keep a regular sleep schedule and aim for 6 to 8 hours each night.</div></li>
+                <li><span class="rec-dot"></span><div>Do moderate physical activity such as walking or stretching at least 3 times per week.</div></li>
+                <li><span class="rec-dot"></span><div>Retake this assessment if you notice changes in your stress or energy levels.</div></li>
+            </ul>
+            {% else %}
+            <ul class="rec-list">
+                <li><span class="rec-dot"></span><div>Keep a healthy balance between your studies and your personal well-being.</div></li>
+                <li><span class="rec-dot"></span><div>Keep consistent sleep habits and aim for 6 to 8 hours each night.</div></li>
+                <li><span class="rec-dot"></span><div>Stay physically active. Regular exercise helps to manage stress.</div></li>
+                <li><span class="rec-dot"></span><div>Stay connected with friends, classmates and family.</div></li>
+                <li><span class="rec-dot"></span><div>Retake this assessment during exam periods or busy phases.</div></li>
+            </ul>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- ===== About this screening ===== -->
+        <section class="block" aria-label="About this screening">
+            <details class="about">
+                <summary>How was this result made?</summary>
+                <div class="about-body">
+                    <h4>The model</h4>
+                    <p>A Random Forest, built from scratch for this project, compares six assessment factors with patterns in survey data from university students and predicts Low, Medium or High risk.</p>
+                    <h4>The levels</h4>
+                    <p>Stress, anxiety and depression levels are calculated from the DASS-21 questions. Sleep, study hours and physical activity come from your own ratings.</p>
+                    <h4>The limits</h4>
+                    <p>This is a self-reported screening taken at one moment in time. It cannot diagnose any condition. If you feel worse than the result suggests, speak to a professional.</p>
+                    {% if advice %}<p class="fine">{{ advice.disclaimer }}</p>{% endif %}
+                </div>
+            </details>
+        </section>
+
+        <div class="action-section">
+            <a href="/" class="btn-secondary-custom">← Back to Home</a>
+            <a href="/assessment" class="btn-teal-custom">Retake Assessment</a>
+        </div>
+
+    </div>
+</div>
+
+<footer class="site-footer">
+    © 2026 University Student Burnout Risk Prediction System
+</footer>
+
+{% if ai_enabled %}
+<script src="{{ url_for('static', filename='js/result.js') }}"></script>
+{% endif %}
+
+</body>
+</html>

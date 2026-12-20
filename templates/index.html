@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Burnout Risk Prediction System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><defs><symbol id="icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M3 12h5l2-4 4 8 2-4h5"/></symbol><symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol><symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol><symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M20 3C9 2 3 7 5 14c2 7 15 5 15-11ZM4 21 16 9"/></symbol><symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol></defs></svg>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/"><svg class="ui-icon" aria-hidden="true"><use href="#icon-heart"/></svg><span>BurnoutGuard</span></a>
+        <div class="nav-links">
+            <a href="/" class="home-link" aria-current="page">Homepage</a>
+            <a class="nav-section-link" href="/assessment">Assessment</a>
+            <a class="nav-section-link" href="/#how-it-works">How it works</a>
+            <a href="/login" class="login-link"><svg class="ui-icon" aria-hidden="true"><use href="#icon-user"/></svg>Counsellor Login</a>
+        </div>
+    </div>
+</nav>
+
+<main>
+<section class="slider-wrap" id="wellbeingCarousel" aria-roledescription="carousel" aria-label="Student wellbeing" tabindex="0">
+<div class="slider-track" id="sliderTrack">
+<article class="slide" aria-roledescription="slide" aria-label="1 of 4">
+    <img src="{{ url_for('static', filename='images/1.jpg') }}" alt="Student Burnout Risk Prediction System for a Healthier Tomorrow. A student completing an assessment at a laptop." fetchpriority="high">
+    <div class="slide-caption"><h2>Student Burnout Risk Prediction System</h2><p>For a healthier tomorrow. Understand your burnout risk and take the first step towards support.</p></div>
+</article>
+<article class="slide" aria-roledescription="slide" aria-label="2 of 4" aria-hidden="true" inert>
+    <img src="{{ url_for('static', filename='images/2.jpg') }}" alt="Feeling Overwhelmed? Start with a Simple Check-In. A student studying at a desk." loading="lazy">
+    <div class="slide-caption"><h2>Feeling Overwhelmed?</h2><p>Start with a simple check-in. Reflect on your workload, sleep, and emotional wellbeing.</p></div>
+</article>
+<article class="slide" aria-roledescription="slide" aria-label="3 of 4" aria-hidden="true" inert>
+    <img src="{{ url_for('static', filename='images/3.jpg') }}" alt="Understand Your Burnout Risk. Informed by Your Responses. Assessment forms and a decision tree leading to a risk prediction." loading="lazy">
+    <div class="slide-caption"><h2>Understand Your Burnout Risk</h2><p>The Random Forest model analyses your responses to predict a Low, Medium, or High risk level.</p></div>
+</article>
+<article class="slide" aria-roledescription="slide" aria-label="4 of 4" aria-hidden="true" inert>
+    <img src="{{ url_for('static', filename='images/4.jpg') }}" alt="Support Starts with a Conversation. You Do Not Have to Manage Alone. A student speaking with a counsellor." loading="lazy">
+    <div class="slide-caption"><h2>Support Starts with a Conversation</h2><p>Your assessment helps counsellors offer timely guidance, practical support, and follow-up.</p></div>
+</article>
+</div>
+<div class="carousel-toolbar">
+    <span class="carousel-label">Student wellbeing &amp; support</span>
+    <div class="carousel-controls">
+        <button type="button" class="slider-btn prev" aria-label="Previous slide">&#8249;</button>
+        <div class="slider-dots" aria-label="Choose a slide">
+<button type="button" class="dot active" aria-label="Show slide 1" aria-current="true"></button>
+<button type="button" class="dot" aria-label="Show slide 2"></button>
+<button type="button" class="dot" aria-label="Show slide 3"></button>
+<button type="button" class="dot" aria-label="Show slide 4"></button>
+        </div>
+        <button type="button" class="slider-btn next" aria-label="Next slide">&#8250;</button>
+    </div>
+</div>
+<p class="visually-hidden" id="slideStatus" aria-live="polite" aria-atomic="true"></p>
+</section>
+
+<!-- CTA Section with Doctor Image -->
+<div class="page-shell">
+<section class="cta-section" aria-labelledby="assessmentHeading">
+    <div class="cta-inner">
+        <div class="cta-left">
+            <div class="cta-tag"><svg class="ui-icon" aria-hidden="true"><use href="#icon-leaf"/></svg>Powered by Random Forest Algorithm</div>
+            <h1 id="assessmentHeading">Take the Burnout Risk Assessment Now</h1>
+            <p>
+                Answer a short structured questionnaire covering your academic workload,
+                lifestyle habits, and psychological well-being. Your responses will be
+                analysed instantly to predict your burnout risk level.
+            </p>
+            <div class="assessment-meta"><span><svg class="ui-icon" aria-hidden="true"><use href="#icon-clock"/></svg>Takes approximately 5–10 minutes</span><span><svg class="ui-icon" aria-hidden="true"><use href="#icon-lock"/></svg>Responses are confidential</span></div>
+            <a href="/assessment" class="btn-start">Start Self-Assessment <svg class="ui-icon" aria-hidden="true"><use href="#icon-arrow"/></svg></a>
+        </div>
+        <div class="cta-right">
+            <img src="{{ url_for('static', filename='images/doctor2.png') }}" alt="A welcoming counsellor in a calm consultation room" loading="lazy" width="1536" height="1024">
+        </div>
+    </div>
+</section>
+
+<!-- Page Body -->
+<section class="how-section" id="how-it-works" aria-labelledby="howHeading">
+
+        <!-- How It Works -->
+        <div class="how-it-works">
+        <div class="section-title">
+            <h2 id="howHeading">How It Works</h2>
+            <p>Four steps to understand your risk and connect with support.</p>
+        </div>
+            <ol class="steps">
+                <li class="step">
+                    <div class="step-num" aria-hidden="true">1</div>
+                    <h3>Answer the questions</h3>
+                    <p>Tell us about your studies, daily habits, and emotional wellbeing.</p>
+                </li>
+                <li class="step">
+                    <div class="step-num" aria-hidden="true">2</div>
+                    <h3>Responses are scored</h3>
+                    <p>Your answers are scored and organised for the prediction model.</p>
+                </li>
+                <li class="step">
+                    <div class="step-num" aria-hidden="true">3</div>
+                    <h3>Review your result</h3>
+                    <p>See your predicted burnout risk and the factors that may need attention.</p>
+                </li>
+                <li class="step">
+                    <div class="step-num" aria-hidden="true">4</div>
+                    <h3>Plan the next step</h3>
+                    <p>Counsellors can review your assessment and arrange follow-up support.</p>
+                </li>
+            </ol>
+        </div>
+</section>
+
+</div>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer"><p>&copy; 2026 University Student Burnout Risk Prediction System</p></footer>
+
+<script src="{{ url_for('static', filename='js/index.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counsellor Login - Burnout Risk Prediction System</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+
+<!-- Icon set (replaces the emoji icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/><path d="M6 12h3l1.5-3 3 6 1.5-3H18"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+</svg>
+
+<div class="split-screen">
+
+    <!-- LEFT: image -->
+    <div class="left-panel" id="leftPanel">
+        <img class="bg-image"
+             src="{{ url_for('static', filename='images/doctor2.png') }}"
+             alt="Counsellor">
+        <div class="overlay"></div>
+        <a class="left-brand" href="/">
+            <div class="left-brand-icon"><svg class="ico" style="width:19px;height:19px;color:#fff"><use href="#i-heart"/></svg></div>
+            <span class="left-brand-name">BurnoutGuard</span>
+        </a>
+        <div class="left-message">
+            <span class="message-label">Student wellbeing</span>
+            <h2>Supporting students.<br>One conversation at a time.</h2>
+            <p>A calmer, more supportive academic journey starts with understanding.</p>
+        </div>
+    </div>
+
+    <!-- RIGHT: sign in / create account -->
+    <div class="right-panel" id="rightPanel">
+        <svg class="edge-leaves top" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+            <path d="M105 15Q79 30 69 61" fill="none" stroke="#6b8a7b" stroke-width="1" opacity=".5"/>
+            <path d="M75 34C49 37 31 17 10 10C40 5 65 13 75 34Z" fill="#7b9982"/>
+            <path d="M74 49C80 72 58 93 42 110C43 78 53 57 74 49Z" fill="#668875"/>
+            <path d="M83 16C94 26 106 24 115 16C103 12 92 7 83 16Z" fill="#537767"/>
+            <path d="M16 12Q44 17 72 33M45 105Q60 76 73 52" class="leaf-vein"/>
+        </svg>
+        <svg class="edge-leaves top-left" viewBox="0 0 36 58" aria-hidden="true" focusable="false">
+            <path d="M7 54C4 35 17 24 32 20C31 39 20 49 7 54Z" fill="#819780"/>
+            <path d="M10 50L29 24" class="leaf-vein"/>
+            <ellipse cx="29" cy="8" rx="2" ry="4" transform="rotate(30 29 8)" fill="#9ba58a" opacity=".6"/>
+        </svg>
+        <svg class="edge-leaves bottom" viewBox="0 0 140 200" aria-hidden="true" focusable="false">
+            <path d="M145 201Q99 161 70 100M105 174Q72 161 28 164M116 185Q119 148 115 119" fill="none" stroke="#728e89" stroke-width="1.2" opacity=".6"/>
+            <path d="M79 125C51 115 69 78 57 59C84 82 91 106 79 125Z" fill="#587b79"/>
+            <path d="M108 145C92 126 110 99 113 77C129 102 132 127 108 145Z" fill="#5b7b7a"/>
+            <path d="M82 160C52 143 30 157 7 164C34 177 63 178 82 160Z" fill="#729183"/>
+            <path d="M115 182C92 160 73 174 52 179C76 194 98 197 115 182Z" fill="#607d7a"/>
+            <path d="M128 189C116 169 132 149 142 139C149 161 145 180 128 189Z" fill="#698a80"/>
+            <path d="M61 67Q73 95 79 121M113 85L109 139M15 164L76 161M58 179L109 183" class="leaf-vein"/>
+        </svg>
+        <svg class="edge-leaves drifting" viewBox="0 0 28 38" aria-hidden="true" focusable="false">
+            <path d="M24 34C7 34 2 21 3 5C20 9 27 19 24 34Z" fill="#aa95a5"/>
+            <path d="M6 9L22 30" class="leaf-vein"/>
+        </svg>
+        <div class="login-box">
+
+            <!-- System header -->
+            <div class="sys-header">
+                <div class="sys-logo"><svg class="ico" style="width:30px;height:30px;color:#fff"><use href="#i-heart"/></svg></div>
+                <p class="portal-label">COUNSELLOR WORKSPACE</p>
+                <h1 id="pageTitle">{{ 'Create Account' if mode == 'register' else 'Welcome back' }}</h1>
+                <p id="pageSub">{{ 'Create your counsellor account to get started.' if mode == 'register' else 'Sign in to review assessments and support your students.' }}</p>
+            </div>
+
+            <!-- Card -->
+            <div class="login-card">
+
+                <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+                    <span class="tab-pill" id="tabPill"></span>
+                    <button type="button" class="tab" role="tab" id="tabLogin" aria-controls="panelLogin"
+                            aria-selected="{{ 'false' if mode == 'register' else 'true' }}">Sign in</button>
+                    <button type="button" class="tab" role="tab" id="tabRegister" aria-controls="panelRegister"
+                            aria-selected="{{ 'true' if mode == 'register' else 'false' }}">Create account</button>
+                </div>
+
+                <!-- Flash messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="alert {{ 'alert-success' if category == 'success' else 'alert-error' }}" role="alert">{{ message }}</div>
+                {% endfor %}
+                {% endwith %}
+
+                <!-- Role tag -->
+                <div class="role-tag">
+                    <svg class="ico"><use href="#i-shield"/></svg>
+                    For authorised counsellors only
+                </div>
+
+                <!-- ===== Sign in ===== -->
+                <div class="panel" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin" {% if mode == 'register' %}hidden{% endif %}>
+                    <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+
+                        <div class="field-group">
+                            <label class="field-label" for="username">Staff ID / Username</label>
+                            <div class="field-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-user"/></svg></span>
+                                <input class="field-input" type="text" id="username" name="username"
+                                       placeholder="Enter your username" autocomplete="username"
+                                       value="{{ form_username if mode == 'login' else '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="password">Password</label>
+                            <div class="field-wrap pw-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-lock"/></svg></span>
+                                <input class="field-input" type="password" id="password" name="password"
+                                       placeholder="Enter your password" autocomplete="current-password" required>
+                                <button type="button" class="toggle-pw" data-target="password" aria-label="Show password"><svg class="ico"><use href="#i-eye"/></svg></button>
+                            </div>
+                        </div>
+
+                        <div class="form-footer">
+                            <label class="remember-wrap">
+                                <input type="checkbox" name="remember">
+                                <span>Remember me</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-signin">Sign in <span class="btn-arrow">→</span></button>
+                    </form>
+                </div>
+
+                <!-- ===== Create account ===== -->
+                <div class="panel" id="panelRegister" role="tabpanel" aria-labelledby="tabRegister" {% if mode != 'register' %}hidden{% endif %}>
+                    <form method="POST" action="{{ url_for('register') }}" id="registerForm" novalidate>
+
+                        <div class="field-group">
+                            <label class="field-label" for="reg_username">Username</label>
+                            <div class="field-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-user"/></svg></span>
+                                <input class="field-input" type="text" id="reg_username" name="username"
+                                       placeholder="Choose a username" autocomplete="username"
+                                       minlength="3" maxlength="50" pattern="[A-Za-z0-9_.@\-]{3,50}"
+                                       value="{{ form_username if mode == 'register' else '' }}" required>
+                            </div>
+                            <p class="field-hint">3 to 50 characters: letters, numbers and . _ - @</p>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="reg_password">Password</label>
+                            <div class="field-wrap pw-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-lock"/></svg></span>
+                                <input class="field-input" type="password" id="reg_password" name="password"
+                                       placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+                                <button type="button" class="toggle-pw" data-target="reg_password" aria-label="Show password"><svg class="ico"><use href="#i-eye"/></svg></button>
+                            </div>
+                            <div class="strength" id="strength" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                            <p class="field-hint" id="strengthText">Use 8 or more characters. Mix letters, numbers and symbols.</p>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="reg_confirm">Confirm password</label>
+                            <div class="field-wrap pw-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-lock"/></svg></span>
+                                <input class="field-input" type="password" id="reg_confirm" name="confirm"
+                                       placeholder="Type the password again" autocomplete="new-password" required>
+                                <button type="button" class="toggle-pw" data-target="reg_confirm" aria-label="Show password"><svg class="ico"><use href="#i-eye"/></svg></button>
+                            </div>
+                            <p class="field-hint" id="matchText" aria-live="polite"></p>
+                        </div>
+
+                        {% if invite_required %}
+                        <div class="field-group">
+                            <label class="field-label" for="invite_code">Invite code</label>
+                            <div class="field-wrap">
+                                <span class="field-icon"><svg class="ico"><use href="#i-key"/></svg></span>
+                                <input class="field-input" type="text" id="invite_code" name="invite_code"
+                                       placeholder="Given by the administrator" autocomplete="off" required>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn-signin">Create Account <span class="btn-arrow">→</span></button>
+                    </form>
+                </div>
+
+            </div>
+
+            <p id="authStatus" class="auth-status" role="status"></p>
+            <div class="back-link"><a href="/">← Back to Home</a></div>
+            <div class="footer-note">UiTM · Burnout Risk Prediction System · Authorised Use Only</div>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
