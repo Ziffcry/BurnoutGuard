@@ -1,4 +1,4 @@
-# Burnout Guard : University Student Burnout Risk Prediction System using RF Algorithm with Gemini Based Adviced
+# BurnoutGuard : University Student Burnout Risk Prediction System using RF Algorithm with Gemini Based Adviced
 
 BurnoutGuard is a final year project for screening academic burnout risk among university students. It combines a Random Forest implemented in Python with a Flask dashboard for counsellors. **No API key is required to run the demo.**
 
