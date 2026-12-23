@@ -4,6 +4,19 @@ BurnoutGuard is a final year project for screening academic burnout risk among u
 
 The model estimates Low, Medium or High risk from study hours, sleep duration, physical activity and three DASS-21 measures covering stress, anxiety and depression. The estimate supports an initial conversation with a counsellor. It cannot diagnose burnout.
 
+## Counsellor dashboard
+
+This example uses 24 fictional assessments.
+
+![Counsellor dashboard showing risk levels, model feature importance and DASS-21 results for 24 fictional assessments](docs/screenshots/counsellor-dashboard.png)
+
+<details>
+<summary>View the student homepage</summary>
+
+![BurnoutGuard homepage with the student self-assessment and counsellor login](docs/screenshots/student-homepage.webp)
+
+</details>
+
 ## Run locally
 
 Use Python 3.10 or 3.11. Open a terminal in the folder containing `app.py`. The fitted model and its encoders are included in `model/cfs.joblib`.
