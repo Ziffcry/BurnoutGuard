@@ -6,6 +6,8 @@ The model estimates Low, Medium or High risk from study hours, sleep duration, p
 
 ## Counsellor dashboard
 
+[Explore the full student assessment and counsellor workflow (PDF, 18 pages)](docs/BurnoutGuard-UI.pdf)
+
 This example uses 24 fictional assessments.
 
 ![Counsellor dashboard showing risk levels, model feature importance and DASS-21 results for 24 fictional assessments](docs/screenshots/counsellor-dashboard.png)
